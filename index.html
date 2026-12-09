@@ -57,10 +57,11 @@ body{background:var(--bg);color:var(--txt);font-family:Roboto,"Noto Sans Bengali
 .hf-text .ay.focus{background:rgba(255,213,79,.4);box-shadow:0 0 0 .12em rgba(255,213,79,.4);border-radius:0}
 .hf-text .hfh{width:100%}
 
-.scanw{display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.scanimg{max-width:100%;max-height:100%;object-fit:contain;display:block;background:#fff}
-.scanw.zoom{overflow:auto;display:block}
-.scanw.zoom .scanimg{max-width:none;max-height:none;width:210%;height:auto}
+.scanall{background:#fff;min-height:100%}
+.scantop{padding:4px 8px 0;height:40px}
+.scanw{display:block;background:#fff;overflow:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-align:center}
+.scanimg{width:100%;height:auto;display:block;background:#fff}
+.scanw.zoom .scanimg{width:210%;max-width:none}
 /* splash & loader */
 .center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .splash .big{font-size:56px;color:var(--gold);line-height:1.5}
@@ -497,10 +498,13 @@ function archHTML(m){
 const PGPAD=n=>String(n).padStart(3,'0');
 function scanSrcs(n){const f=`pages/${PGPAD(n)}.webp`,a='https://appassets.androidplatform.net/assets/'+f;return location.host==='appassets.androidplatform.net'?[f]:[a,f];}
 function scanLoad(img,n){const L=scanSrcs(n);let k=0;img.onerror=()=>{k++;if(k<L.length)img.src=L[k];else{img.onerror=null;img.alt='ছবি পাওয়া যায়নি';img.parentNode.insertAdjacentHTML('beforeend','<div class="small" style="padding:20px;text-align:center;color:#444">পৃষ্ঠার ছবি পাওয়া যায়নি। অ্যাপ (APK) নতুন করে ইন্সটল করুন।</div>');}};img.src=L[0];}
-function scanHTML(p){return `<div class="scanw" id="scw"><img class="scanimg" id="scimg" alt="Page ${p}" draggable="false"></div>`;}
+function scanHTML(p){
+  let top='';
+  if(p>1){const s=PS[p],m0=D.meta[D.sn[s]-1],para=PARA[paraOfPage(p)-1]||['',''];const nameShort=m0.ar.replace(/^سُورَةُ\s*/,'');
+    top=`<div class="hf-top scantop"><span class="ar">${esc(nameShort)} ${toAr(D.sn[s])}</span><span class="big">${paraOfPage(p)}</span><b>${p}</b><span class="big">${p-PARA_PAGE[paraOfPage(p)-1]+1}</span><span class="ar">${esc(para[1])}</span></div>`;}
+  return `<div class="scanall">${top}<div class="scanw" id="scw"><img class="scanimg" id="scimg" alt="Page ${p}" draggable="false"></div></div>`;}
 function scanInit(p){
   const w=$('#scw'),img=$('#scimg');if(!w)return;
-  w.style.height=$('#view').clientHeight+'px';
   scanLoad(img,p);
   [p+1,p-1].forEach(n=>{if(n>=1&&n<=D.maxPage){const im=new Image();const L=scanSrcs(n);im.src=L[0];}});
   let zoom=false,lp=null,moved=false;
