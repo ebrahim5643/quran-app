@@ -57,6 +57,10 @@ body{background:var(--bg);color:var(--txt);font-family:Roboto,"Noto Sans Bengali
 .hf-text .ay.focus{background:rgba(255,213,79,.4);box-shadow:0 0 0 .12em rgba(255,213,79,.4);border-radius:0}
 .hf-text .hfh{width:100%}
 
+.scanw{display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.scanimg{max-width:100%;max-height:100%;object-fit:contain;display:block;background:#fff}
+.scanw.zoom{overflow:auto;display:block}
+.scanw.zoom .scanimg{max-width:none;max-height:none;width:210%;height:auto}
 /* splash & loader */
 .center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .splash .big{font-size:56px;color:var(--gold);line-height:1.5}
@@ -186,7 +190,8 @@ async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{cons
 async function idbSet(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
 async function idbDel(k){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-let S=Object.assign({font:30,theme:'dark',showTr:false,style:'hafezi'},LS.get('q_settings',{}));
+let S=Object.assign({font:30,theme:'dark',showTr:false,style:'scan'},LS.get('q_settings',{}));
+if(!S.scanMig){S.style='scan';S.scanMig=1;LS.set('q_settings',S);}
 let BM=LS.get('q_bm',[]);
 const saveS=()=>LS.set('q_settings',S), saveBM=()=>LS.set('q_bm',BM);
 function applyTheme(){document.body.classList.toggle('light',S.theme==='light');}
@@ -403,10 +408,12 @@ function viewPage(p,focus,hlParam){
   setBar(p===1?'Title page':m0.en+' · Para '+paraOfPage(p)+' · Page '+(p-PARA_PAGE[paraOfPage(p)-1]+1));
   const tr=S.showTr&&D.tr;
   const hl=hlParam?new Set(hlParam.split(',').map(Number)):null;
-  const hafezi=S.style!=='simple'&&!tr;
-  $('#view').classList.toggle('paper',hafezi);
+  const scan=S.style==='scan'&&!tr;
+  const hafezi=S.style==='hafezi'&&!tr;
+  $('#view').classList.toggle('paper',hafezi||scan);
   let h;
-  if(p===1){$('#view').classList.remove('paper');h=`<div class="hf" style="text-align:center"><div class="hf-frame" style="padding:40px 12px"><div class="ar" style="font-size:34px;line-height:1.8">القرآن الكريم</div><div class="ar" style="font-size:22px;margin-top:20px">نورانی حافظی قرآن شریف</div><div style="margin-top:28px;opacity:.7">611 pages · 15 lines</div><div style="margin-top:20px;opacity:.7">&#8592; swipe / tap &#8250; to start</div></div></div>`;}
+  if(scan){h=scanHTML(p);}
+  else if(p===1){$('#view').classList.remove('paper');h=`<div class="hf" style="text-align:center"><div class="hf-frame" style="padding:40px 12px"><div class="ar" style="font-size:34px;line-height:1.8">القرآن الكريم</div><div class="ar" style="font-size:22px;margin-top:20px">نورانی حافظی قرآن شریف</div><div style="margin-top:28px;opacity:.7">611 pages · 15 lines</div><div style="margin-top:20px;opacity:.7">&#8592; swipe / tap &#8250; to start</div></div></div>`;}
   else if(hafezi){h=hafeziHTML(p,s,e);}else{
   h=`<div id="pg" class="ar" style="font-size:${S.font}px"><div class="${tr?'':'pgtxt'}">`;
   for(let i=s;i<e;i++){
@@ -415,7 +422,8 @@ function viewPage(p,focus,hlParam){
     h+=tr?`<div class="ayw">${body}<div class="trn">${esc(D.tr[i])}</div></div>`:body+' ';
   }
   h+='</div></div>';}
-  $('#view').innerHTML=h+(hafezi?'':'<div style="height:6px"></div>');
+  $('#view').innerHTML=h+((hafezi||scan)?'':'<div style="height:6px"></div>');
+  if(scan)scanInit(p);
   const foot=document.createElement('div');foot.id='foot';
   foot.innerHTML=`<button id="nx">&#8249;</button><span>${p} / ${D.maxPage}</span><button id="pv">&#8250;</button>`;
   // RTL mushaf: left arrow = next page, right arrow = previous page
@@ -482,6 +490,26 @@ function archHTML(m){
 <text x="150" y="226" text-anchor="middle" fill="#fff" font-size="${sub.length>22?11:15}" style="font-family:AlQuranIndoPak,serif">${sub}</text>
 <path d="M104 332V292M118 332V282M132 332V274M168 332V274M182 332V282M196 332V292" stroke="#000" stroke-width=".8"/>
 </svg>`;
+}
+
+
+/* ===== Scanned page images (Emdadia Hafezi Quran) ===== */
+const PGPAD=n=>String(n).padStart(3,'0');
+function scanSrcs(n){const f=`pages/${PGPAD(n)}.webp`,a='https://appassets.androidplatform.net/assets/'+f;return location.host==='appassets.androidplatform.net'?[f]:[a,f];}
+function scanLoad(img,n){const L=scanSrcs(n);let k=0;img.onerror=()=>{k++;if(k<L.length)img.src=L[k];else{img.onerror=null;img.alt='ছবি পাওয়া যায়নি';img.parentNode.insertAdjacentHTML('beforeend','<div class="small" style="padding:20px;text-align:center;color:#444">পৃষ্ঠার ছবি পাওয়া যায়নি। অ্যাপ (APK) নতুন করে ইন্সটল করুন।</div>');}};img.src=L[0];}
+function scanHTML(p){return `<div class="scanw" id="scw"><img class="scanimg" id="scimg" alt="Page ${p}" draggable="false"></div>`;}
+function scanInit(p){
+  const w=$('#scw'),img=$('#scimg');if(!w)return;
+  w.style.height=$('#view').clientHeight+'px';
+  scanLoad(img,p);
+  [p+1,p-1].forEach(n=>{if(n>=1&&n<=D.maxPage){const im=new Image();const L=scanSrcs(n);im.src=L[0];}});
+  let zoom=false,lp=null,moved=false;
+  const sheet=()=>{const i=PS[p];if(i!==undefined&&i<D.ar.length)ayahSheet(i);};
+  w.addEventListener('dblclick',()=>{zoom=!zoom;w.classList.toggle('zoom',zoom);});
+  w.addEventListener('touchstart',e=>{moved=false;clearTimeout(lp);lp=setTimeout(()=>{if(!moved)sheet();},650);},{passive:true});
+  w.addEventListener('touchmove',()=>{moved=true;clearTimeout(lp);},{passive:true});
+  w.addEventListener('touchend',()=>clearTimeout(lp));
+  if(!LS.get('q_scanhint',0)){LS.set('q_scanhint',1);toast('বুকমার্ক করতে পৃষ্ঠায় কিছুক্ষণ চেপে ধরুন · জুম করতে ডবল ট্যাপ');}
 }
 
 let HFTOK=[];
@@ -694,16 +722,16 @@ function showMore(){
 function viewSettings(){
   setBar('Settings');
   $('#view').innerHTML=`<div class="set">
-  <div class="card"><h3>App version</h3><div style="font-size:13px;opacity:.7">Text rules v12 · 2026-10-25</div></div>
+  <div class="card"><h3>App version</h3><div style="font-size:13px;opacity:.7">Scan pages v1 · 2026-12-09</div></div>
   <div class="card"><h3>Font size (Simple স্টাইল)</h3><div class="prev ar" id="pv2" style="font-size:${S.font}px">${BISM}</div><input type="range" id="fs" min="20" max="52" value="${S.font}"></div>
-  <div class="card"><h3>Reading style</h3><div class="chips" style="margin:0"><span class="chip ${S.style!=='simple'?'on':''}" id="st1">Hafezi (১৫ লাইন, তারা-নকশা)</span><span class="chip ${S.style==='simple'?'on':''}" id="st2">Simple</span></div><div class="small" style="margin-top:8px">Hafezi স্টাইলে লেখার সাইজ নিজে থেকেই পেজে ফিট হয়। অনুবাদ চালু থাকলে পেজ Simple স্টাইলে দেখাবে।</div></div>
+  <div class="card"><h3>Reading style</h3><div class="chips" style="margin:0"><span class="chip ${S.style==='scan'?'on':''}" id="st0">এমদাদিয়া ছবি (হুবহু)</span><span class="chip ${S.style==='hafezi'?'on':''}" id="st1">Hafezi (লেখা)</span><span class="chip ${S.style==='simple'?'on':''}" id="st2">Simple</span></div><div class="small" style="margin-top:8px">Hafezi স্টাইলে লেখার সাইজ নিজে থেকেই পেজে ফিট হয়। অনুবাদ চালু থাকলে পেজ Simple স্টাইলে দেখাবে।</div></div>
   <div class="card"><h3>Theme</h3><div class="line2"><span>Light mode</span><label class="sw"><input type="checkbox" id="th" ${S.theme==='light'?'checked':''}><i></i></label></div></div>
   <div class="card"><h3>বাংলা অনুবাদ</h3><div class="line2"><span>পড়ার পাতা ও সার্চে অনুবাদ দেখান</span><label class="sw"><input type="checkbox" id="tr" ${S.showTr?'checked':''}><i></i></label></div><div class="small">প্রথমবার চালু করলে অনুবাদ ডাউনলোড হবে (ইন্টারনেট লাগবে)। চালু থাকলে বাংলা শব্দ দিয়েও সার্চ করা যায়।</div></div>
   <div class="card"><h3>Data</h3><div class="line2"><span class="small">কোরআনের ডেটা আবার ডাউনলোড করুন</span><button class="btn2" id="rd">Re-download</button></div><div class="line2"><span class="small">সব বুকমার্ক মুছুন (${BM.length}টি)</span><button class="btn2 red" id="cb">Clear</button></div></div>
   <div class="card"><h3>About</h3><div class="small">কোরআনের টেক্সট: Tanzil Project (tanzil.net), AlQuran Cloud API-এর মাধ্যমে। বাংলা অনুবাদ: মুহিউদ্দীন খান। পৃষ্ঠা নম্বর মদিনা মুসহাফ (৬০৪ পৃষ্ঠা) অনুযায়ী।</div></div></div>`;
   $('#fs').oninput=e=>{S.font=+e.target.value;$('#pv2').style.fontSize=S.font+'px';saveS();};
-  $('#st1').onclick=()=>{S.style='hafezi';saveS();$('#st1').classList.add('on');$('#st2').classList.remove('on');};
-  $('#st2').onclick=()=>{S.style='simple';saveS();$('#st2').classList.add('on');$('#st1').classList.remove('on');};
+  const setSt=v=>{S.style=v;saveS();['st0','st1','st2'].forEach((id,k)=>$('#'+id).classList.toggle('on',['scan','hafezi','simple'][k]===v));};
+  $('#st0').onclick=()=>setSt('scan');$('#st1').onclick=()=>setSt('hafezi');$('#st2').onclick=()=>setSt('simple');
   $('#th').onchange=e=>{S.theme=e.target.checked?'light':'dark';saveS();applyTheme();};
   $('#tr').onchange=async e=>{
     if(e.target.checked){const ok=await loadTranslation();if(!ok){e.target.checked=false;S.showTr=false;saveS();return;}S.showTr=true;}else S.showTr=false;saveS();};
