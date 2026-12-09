@@ -30,8 +30,10 @@ body{background:var(--bg);color:var(--txt);font-family:Roboto,"Noto Sans Bengali
 .hf-top .big{font-size:26px;font-family:Roboto,sans-serif;font-weight:400}
 .hf-top b{font-size:15px;font-weight:600;color:#444;font-family:Roboto,sans-serif}
 .hf-foot{height:24px;line-height:24px;text-align:center;font-size:17px;color:#000;margin-top:2px}
-.hf-frame{padding:13px;background:#fff url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2713%27%20height%3D%2713%27%3E%3Crect%20width%3D%2713%27%20height%3D%2713%27%20fill%3D%27white%27%2F%3E%3Cpolygon%20points%3D%276.5%2C0.4%208.1%2C4.9%2012.6%2C6.5%208.1%2C8.1%206.5%2C12.6%204.9%2C8.1%200.4%2C6.5%204.9%2C4.9%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%276.5%27%20cy%3D%276.5%27%20r%3D%271.3%27%20fill%3D%27white%27%2F%3E%3C%2Fsvg%3E") repeat;background-size:13px 13px;border:1px solid #000}
-.hf-in{background:#fff;border:1.5px solid #000;padding:0 5px;overflow:hidden}
+.hf-frame{padding:11px;background:#fff var(--xh) repeat;background-size:8px 8px;border:1.5px solid #000;box-shadow:inset 0 0 0 1px #000}
+.hf-frame.orn{padding:26px;background:#fff var(--orn) repeat;background-size:26px 26px;box-shadow:inset 0 0 0 1px #000,0 0 0 1px #000}
+.hf-in{background:#fff;border:1.5px solid #000;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #000;padding:0 5px;overflow:hidden}
+.hf-frame.orn .hf-in{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #000}
 .hf-text{direction:rtl;color:#000;padding-top:4px;-webkit-text-stroke:.5px #000;--ry:calc(var(--L) - 6px)}
 .hf-text .ln,.hf-text .hfb{height:var(--L);background-image:linear-gradient(to bottom,transparent calc(var(--ry) - 1.5px),#222 calc(var(--ry) - 1.5px),#222 var(--ry),transparent var(--ry))}
 .hf-text .ln{display:flex;direction:rtl;white-space:nowrap}
@@ -41,8 +43,16 @@ body{background:var(--bg);color:var(--txt);font-family:Roboto,"Noto Sans Bengali
 .hf-text .wq{display:inline-block;font-size:.72em;margin:0 .45em;vertical-align:.45em;line-height:1;-webkit-text-stroke:.3px #000}
 .hf-text .hw{position:relative;top:var(--dy,0px);display:block;height:var(--L);line-height:var(--L);white-space:nowrap;flex:none}
 .hf-text .hfh{display:flex;align-items:flex-end;height:var(--L);padding:0;background:#fff;-webkit-text-stroke:0}
-.hf-text .hfh span{display:flex;align-items:center;justify-content:center;width:100%;height:calc(var(--L) - 8px);margin-bottom:4px;box-sizing:border-box;line-height:1;background:#fff;border:1.5px solid #000;outline:1px solid #000;outline-offset:2px;border-radius:4px}
+.hf-text .hfh .bn{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:calc(var(--L) - 4px);margin-bottom:2px;box-sizing:border-box;line-height:1;background:var(--bn) center/100% 100% no-repeat;font-size:.92em;-webkit-text-stroke:.3px #000;white-space:nowrap}
+.hf-text .hfh .bn small{font-size:.72em;margin-right:.5em;opacity:.9}
+.hf-text .hfh.arch{display:block;padding:0}
+.hf-text .hfh.arch svg{display:block;width:100%;height:100%}
 .hf-text .hfb{display:block;line-height:var(--L);text-align:center;-webkit-text-stroke:.2px #000}
+.hf-text .hfb.k{display:flex;direction:rtl;align-items:flex-start;justify-content:space-between;white-space:nowrap;text-align:right}
+.hf-text .hfb.k .kt{position:relative;top:var(--dy,0px);display:block;height:var(--L);line-height:var(--L);flex:none}
+.hf-text .hfb.k .ks{flex:1;min-width:.6em;height:0;margin:calc(var(--L)/2 + .09em) -.15em 0;border-top:.085em solid #000}
+.hf-text .hfb.k .num{align-self:center;margin:0 .3em;font-size:.45em}
+.hf-text .num:empty{background:transparent}
 .hf-text .num{color:#000;display:inline-block;width:1.5em;height:1.5em;line-height:1.5em;border:1.2px solid #000;border-radius:50%;text-align:center;font-size:.55em;margin:0 .35em;vertical-align:middle;-webkit-text-stroke:0;font-family:Roboto,sans-serif}
 .hf-text .ay.focus{background:rgba(255,213,79,.4);box-shadow:0 0 0 .12em rgba(255,213,79,.4);border-radius:0}
 .hf-text .hfh{width:100%}
@@ -425,6 +435,55 @@ function viewPage(p,focus,hlParam){
     if(Math.abs(dx)>70&&Math.abs(dy)<50){if(dx>0&&p<D.maxPage)go('#/page/'+(p+1),true);else if(dx<0&&p>1)go('#/page/'+(p-1),true);}};
 }
 
+
+(function(){
+  const xh='<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#fff"/><path d="M0 0L8 8M8 0L0 8M4 -1L4 9M-1 4L9 4" stroke="#000" stroke-width="1.15" fill="none"/></svg>';
+  const orn='<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26"><rect width="26" height="26" fill="#fff"/><circle cx="13" cy="13" r="9.6" fill="none" stroke="#000" stroke-width="2.4"/><circle cx="13" cy="13" r="5" fill="#000"/><circle cx="13" cy="13" r="2" fill="#fff"/><g fill="#000"><ellipse cx="13" cy="1.6" rx="1.6" ry="3.2"/><ellipse cx="13" cy="24.4" rx="1.6" ry="3.2"/><ellipse cx="1.6" cy="13" rx="3.2" ry="1.6"/><ellipse cx="24.4" cy="13" rx="3.2" ry="1.6"/></g><g fill="none" stroke="#000" stroke-width="1.2"><path d="M4 4Q7 8 10 7M22 4Q19 8 16 7M4 22Q7 18 10 19M22 22Q19 18 16 19"/></g></svg>';
+  const bn='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 40" preserveAspectRatio="none"><g fill="#fff" stroke="#000"><path vector-effect="non-scaling-stroke" stroke-width="1.6" d="M1 20L12 2H188L199 20L188 38H12Z"/><path vector-effect="non-scaling-stroke" stroke-width="1" d="M6 20L15 6H185L194 20L185 34H15Z" fill="none"/></g></svg>';
+  const r=document.documentElement.style,u=x=>'url("data:image/svg+xml,'+encodeURIComponent(x)+'")';
+  r.setProperty('--xh',u(xh));r.setProperty('--orn',u(orn));r.setProperty('--bn',u(bn));
+})();
+const PLAIN=t=>t.replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي');
+const _U=['','إحدى','ثنتان','ثلاث','أربع','خمس','ست','سبع','ثمان','تسع','عشر'];
+const _T=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+function ayCountAr(n){
+  if(n<=10)return (n===1?'آية واحدة':_U[n]+' آيات');
+  const parts=[];let h=Math.floor(n/100),r=n%100;
+  if(h)parts.push(h===1?'مائة':h===2?'مائتان':'ثلاث مائة');
+  if(r){
+    if(r>=11&&r<=19)parts.push(r===11?'إحدى عشرة':r===12?'ثنتا عشرة':_U[r-10]+' عشرة');
+    else if(r===10)parts.push('عشر');
+    else if(r<10)parts.push(_U[r]);
+    else{const u=r%10,t=Math.floor(r/10);parts.push(u?(_U[u]+' و'+_T[t]):_T[t]);}
+  }
+  return parts.join(' و')+' آية';
+}
+function bannerText(m){
+  const nm=PLAIN(m.ar).replace(/^سورة\s*/,'');
+  return `<span>سورة ${nm}</span><small>${m.type==='Meccan'?'مكية':'مدنية'} وهي ${ayCountAr(m.count)}</small>`;
+}
+function archHTML(m){
+  const nm=m.ar.replace(/ٱ/g,'ا');
+  const sub=(m.type==='Meccan'?'مكية':'مدنية')+' وهي '+ayCountAr(m.count);
+  let flowers='';
+  for(let k=0;k<7;k++){const y=40+k*42;flowers+=`<g transform="translate(0 ${y})"><path d="M0 14V-6" stroke="#000" stroke-width="1.4"/><circle cx="0" cy="-8" r="4.2" fill="#000"/><circle cx="0" cy="-8" r="1.6" fill="#fff"/><path d="M0 8Q-9 4 -10 -2Q-3 -1 0 6ZM0 8Q9 4 10 -2Q3 -1 0 6Z" fill="#000"/></g>`;}
+  let lat='';for(let k=0;k<26;k++){lat+=`<path d="M${60+k*0} 0" />`;}
+  return `<svg viewBox="0 0 300 340" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="ph" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#fff"/><path d="M0 0L9 9M9 0L0 9" stroke="#000" stroke-width=".9"/></pattern></defs>
+<rect x="2" y="2" width="296" height="336" fill="#fff" stroke="#000" stroke-width="2"/><rect x="7" y="7" width="286" height="326" fill="none" stroke="#000" stroke-width=".9"/>
+<g transform="translate(24 0)">${flowers}</g><g transform="translate(276 0)">${flowers}</g><g transform="translate(44 0)">${flowers}</g><g transform="translate(256 0)">${flowers}</g>
+<path d="M62 332V150Q62 96 150 22Q238 96 238 150V332Z" fill="url(#ph)" stroke="#000" stroke-width="2.4"/>
+<path d="M72 332V152Q72 104 150 36Q228 104 228 152V332Z" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<path d="M80 332V154Q80 112 150 48Q220 112 220 154V332Z" fill="url(#ph)" stroke="#000" stroke-width="1.2"/>
+<circle cx="150" cy="30" r="5" fill="#000"/><path d="M150 4V20" stroke="#000" stroke-width="2"/>
+<path d="M98 175Q98 160 112 160H188Q202 160 202 175V228Q202 243 188 243H112Q98 243 98 228Z" fill="#000" stroke="#fff" stroke-width="1.6" outline="1"/>
+<path d="M92 170Q92 154 110 154H190Q208 154 208 170V233Q208 249 190 249H110Q92 249 92 233Z" fill="none" stroke="#000" stroke-width="2"/>
+<text x="150" y="196" text-anchor="middle" fill="#fff" font-size="25" style="font-family:AlQuranIndoPak,serif">${nm}</text>
+<text x="150" y="226" text-anchor="middle" fill="#fff" font-size="${sub.length>22?11:15}" style="font-family:AlQuranIndoPak,serif">${sub}</text>
+<path d="M104 332V292M118 332V282M132 332V274M168 332V274M182 332V282M196 332V292" stroke="#000" stroke-width=".8"/>
+</svg>`;
+}
+
 let HFTOK=[];
 const WAQF={'\u06D6':'صلے','\u06D7':'قلے','\u06D8':'م','\u06D9':'لا','\u06DA':'ج','\u06DB':'∴','\u06DC':'س'};
 function hafeziHTML(p,s,e){
@@ -432,7 +491,10 @@ function hafeziHTML(p,s,e){
   const para=PARA[paraOfPage(p)-1]||['',''];
   HFTOK=[];
   for(let i=s;i<e;i++){
-    if(D.an[i]===1){const m=D.meta[D.sn[i]-1];HFTOK.push({k:'h',h:`<div class="hfh"><span>${esc(m.ar)}</span></div>`});if(D.sn[i]!==1&&D.sn[i]!==9)HFTOK.push({k:'b',h:`<div class="hfb">${BISM}</div>`});}
+    if(D.an[i]===1){const m=D.meta[D.sn[i]-1];
+      HFTOK.push({k:'h',h:(p===2||p===3)?`<div class="hfh arch">${archHTML(m)}</div>`:`<div class="hfh"><span class="bn">${bannerText(m)}</span></div>`});
+      if(D.sn[i]!==1&&D.sn[i]!==9)HFTOK.push({k:'b',h:`<div class="hfb k"><span class="kt">بِسْ\u200D</span><span class="ks"></span><span class="kt">\u200Dمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</span><span class="num"></span></div>`.replace(/ٱ/g,'ا').replace('الرَّحْمَـٰنِ','الرَّحْمٰنِ')});
+      if(D.sn[i]===1){HFTOK.push({k:'b',h:`<div class="hfb"><span class="ay" data-i="${i}">${esc(ayParts(i,p).t)}<span class="num">${toAr(1)}</span></span></div>`});continue;}}
     const ap=ayParts(i,p);const ws=ap.t.split(' ').filter(Boolean);
     ws.forEach((w,j)=>{const lastw=j===ws.length-1;
       if(/^[\u06D6-\u06DC\u06E8]+$/.test(w)){
@@ -444,7 +506,7 @@ function hafeziHTML(p,s,e){
       HFTOK.push({k:'w',h:`<span class="ay hw" data-i="${i}">${esc(w)}${lastw&&ap.num?`<span class="num">${toAr(D.an[i])}</span>`:''}</span>`});});
   }
   const nameShort=m0.ar.replace(/^سُورَةُ\s*/,'');
-  return `<div class="hf"><div class="hf-top"><span class="ar">${esc(nameShort)} ${toAr(D.sn[s])}</span><span class="big">${paraOfPage(p)}</span><b>${p}</b><span class="big">${p-PARA_PAGE[paraOfPage(p)-1]+1}</span><span class="ar">${esc(para[1])}</span></div><div class="hf-frame"><div class="hf-in" id="hfin"><div id="hft" class="hf-text ar"></div></div></div><div class="hf-foot ar">منزل ${toAr(manzilOf(D.sn[s]))}</div></div>`;
+  return `<div class="hf"><div class="hf-top"><span class="ar">${esc(nameShort)} ${toAr(D.sn[s])}</span><span class="big">${paraOfPage(p)}</span><b>${p}</b><span class="big">${p-PARA_PAGE[paraOfPage(p)-1]+1}</span><span class="ar">${esc(para[1])}</span></div><div class="hf-frame${(p===2||p===3)?' orn':''}"><div class="hf-in" id="hfin"><div id="hft" class="hf-text ar"></div></div></div><div class="hf-foot ar">منزل ${toAr(manzilOf(D.sn[s]))}</div></div>`;
 }
 /* Every printed line is its own fixed-height row, so the ruled lines can never drift away from the text */
 function fitHafezi(){
@@ -501,7 +563,7 @@ function fitHafezi(){
   }catch(e){}
   tx.style.setProperty('--ry',ry+'px');
   const used=lines.length,h0=tx.firstElementChild;
-  if(h0&&h0.classList.contains('hfh')&&used<15&&HFTOK.filter(t=>t.k==='h').length===1){h0.style.height=(L*(1+15-used))+'px';h0.style.alignItems='center';}
+  if(h0&&h0.classList.contains('arch')&&used<15){h0.style.height=(L*(1+15-used))+'px';}
   const fe=window.__focusEl;if(fe)fe();
 }
 window.addEventListener('resize',()=>{if($('.hf'))fitHafezi();});
