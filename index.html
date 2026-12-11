@@ -61,7 +61,7 @@ body{background:var(--bg);color:var(--txt);font-family:Roboto,"Noto Sans Bengali
 .scantop{padding:4px 8px 0;height:40px}
 .scanw{display:block;background:#fff;overflow:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-align:center}
 .scanimg{width:100%;height:auto;display:block;background:#fff}
-.scanw.zoom .scanimg{width:210%;max-width:none}
+.scanw.zoom .scanimg{width:210%;max-width:none;height:auto!important}
 /* splash & loader */
 .center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .splash .big{font-size:56px;color:var(--gold);line-height:1.5}
@@ -505,11 +505,14 @@ function scanHTML(p){
   return `<div class="scanall">${top}<div class="scanw" id="scw"><img class="scanimg" id="scimg" alt="Page ${p}" draggable="false"></div></div>`;}
 function scanInit(p){
   const w=$('#scw'),img=$('#scimg');if(!w)return;
+  const fit=()=>{const aw=$('#view').clientWidth,ah=$('#view').clientHeight-10-($('.scantop')?$('.scantop').offsetHeight:0);let h=aw/(740/1200);if(ah>h)h=Math.min(ah,h*1.12);img.style.height=Math.round(h)+'px';img.style.objectFit='fill';};
+  if(!w.classList.contains('zoom'))fit();
+  window.__scanfit=fit;if(!window.__scanfitBound){window.__scanfitBound=1;addEventListener('resize',()=>{window.__scanfit&&window.__scanfit();});}
   scanLoad(img,p);
   [p+1,p-1].forEach(n=>{if(n>=1&&n<=D.maxPage){const im=new Image();const L=scanSrcs(n);im.src=L[0];}});
   let zoom=false,lp=null,moved=false;
   const sheet=()=>{const i=PS[p];if(i!==undefined&&i<D.ar.length)ayahSheet(i);};
-  w.addEventListener('dblclick',()=>{zoom=!zoom;w.classList.toggle('zoom',zoom);});
+  w.addEventListener('dblclick',()=>{zoom=!zoom;w.classList.toggle('zoom',zoom);img.style.height=zoom?'auto':'';if(!zoom)fit();});
   w.addEventListener('touchstart',e=>{moved=false;clearTimeout(lp);lp=setTimeout(()=>{if(!moved)sheet();},650);},{passive:true});
   w.addEventListener('touchmove',()=>{moved=true;clearTimeout(lp);},{passive:true});
   w.addEventListener('touchend',()=>clearTimeout(lp));
